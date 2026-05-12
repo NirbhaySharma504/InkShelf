@@ -240,6 +240,20 @@
   margin-top: 10px;
 }
 
+.range-picker {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.range-picker label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .top-gap {
   margin-top: 18px;
 }

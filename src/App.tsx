@@ -41,6 +41,8 @@ function App() {
   const [banner, setBanner] = useState('')
   const [lastExportPath, setLastExportPath] = useState('')
   const [selectedChapterIds, setSelectedChapterIds] = useState<string[]>([])
+  const [rangeStart, setRangeStart] = useState('')
+  const [rangeEnd, setRangeEnd] = useState('')
 
   function syncSelection(
     sourceId: string | null,
@@ -55,6 +57,8 @@ function App() {
       author,
     })
     setSelectedChapterIds(source?.entries.map((entry) => entry.id) ?? [])
+    setRangeStart('')
+    setRangeEnd('')
   }
 
   useEffect(() => {
@@ -196,6 +200,34 @@ function App() {
 
   function clearChapterSelection() {
     setSelectedChapterIds([])
+  }
+
+  function applyChapterRange() {
+    if (!selectedSource) {
+      return
+    }
+
+    const total = selectedSource.entries.length
+    const start = Number(rangeStart)
+    const end = Number(rangeEnd)
+
+    if (!Number.isInteger(start) || !Number.isInteger(end)) {
+      setBanner('Enter whole numbers for the chapter range.')
+      return
+    }
+
+    if (start < 1 || end < 1 || start > total || end > total) {
+      setBanner(`Range must be between 1 and ${total}.`)
+      return
+    }
+
+    const normalizedStart = Math.min(start, end)
+    const normalizedEnd = Math.max(start, end)
+    const nextSelection = selectedSource.entries
+      .slice(normalizedStart - 1, normalizedEnd)
+      .map((entry) => entry.id)
+    setSelectedChapterIds(nextSelection)
+    setBanner(`Selected chapters ${normalizedStart}-${normalizedEnd}.`)
   }
 
   return (
@@ -394,6 +426,38 @@ function App() {
                       onClick={clearChapterSelection}
                     >
                       Clear
+                    </button>
+                  </div>
+
+                  <div className="range-picker">
+                    <label>
+                      <span>From</span>
+                      <input
+                        inputMode="numeric"
+                        min={1}
+                        max={selectedSource.entries.length}
+                        placeholder="1"
+                        value={rangeStart}
+                        onChange={(event) => setRangeStart(event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      <span>To</span>
+                      <input
+                        inputMode="numeric"
+                        min={1}
+                        max={selectedSource.entries.length}
+                        placeholder={String(selectedSource.entries.length)}
+                        value={rangeEnd}
+                        onChange={(event) => setRangeEnd(event.target.value)}
+                      />
+                    </label>
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={applyChapterRange}
+                    >
+                      Apply range
                     </button>
                   </div>
 
